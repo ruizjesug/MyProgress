@@ -3,25 +3,37 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Alert, Button, StyleSheet, Text, TextInput, View } from "react-native";
 
+// Importamos nuestro estado global
+import { useHabitStore } from "@/store/habit-store";
+
 export default function AddHabitScreen() {
+  // Guardamos temporalmente el texto que escribe el usuario
   const [nombre, setNombre] = useState("");
 
+  // Función para guardar el nuevo hábito
   const guardarHabito = async () => {
-    if (!nombre) {
-      Alert.alert("Error", "Escribe un nombre para el hábito");
+    // Evitamos guardar un hábito sin nombre
+    if (nombre.trim() === "") {
+      Alert.alert("Atención", "Escribe el nombre del hábito");
       return;
     }
 
+    // Creamos el objeto que representa nuestro hábito
     const nuevoHabito = {
-      nombre: nombre,
+      nombre: nombre.trim(),
       completado: false,
     };
 
+    // Guardamos el hábito en el almacenamiento local del teléfono
     await AsyncStorage.setItem("habito", JSON.stringify(nuevoHabito));
 
-    Alert.alert("Correcto", "Hábito guardado", [
+    // También lo guardamos en Zustand para compartirlo entre pantallas
+    useHabitStore.getState().agregarHabito(nuevoHabito);
+
+    // Avisamos al usuario y volvemos a Inicio
+    Alert.alert("¡Correcto!", "Hábito guardado", [
       {
-        text: "Aceptar",
+        text: "OK",
         onPress: () => router.push("/home"),
       },
     ]);
@@ -31,37 +43,38 @@ export default function AddHabitScreen() {
     <View style={styles.container}>
       <Text style={styles.title}>Agregar hábito</Text>
 
+      {/* Campo donde el usuario escribe el nombre del hábito */}
       <TextInput
         style={styles.input}
-        placeholder="Nombre del hábito"
+        placeholder="Ej. Entrenar en el gimnasio"
         value={nombre}
         onChangeText={setNombre}
       />
 
+      {/* Al pulsar, ejecutamos la función para guardar */}
       <Button title="Guardar hábito" onPress={guardarHabito} />
     </View>
   );
 }
 
+// Estilos de la pantalla
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    justifyContent: "center",
     padding: 20,
+    justifyContent: "center",
   },
-
   title: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: "bold",
-    marginBottom: 30,
+    marginBottom: 25,
     textAlign: "center",
   },
-
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
+    borderRadius: 8,
     padding: 12,
     marginBottom: 20,
-    borderRadius: 8,
   },
 });

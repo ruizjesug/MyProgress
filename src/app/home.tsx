@@ -1,9 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Button, StyleSheet, Text, View } from "react-native";
 
+// Importamos nuestro estado global de hábitos
+import { useHabitStore } from "@/store/habit-store";
+
+// Configuramos cómo se muestran las notificaciones
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -14,42 +18,53 @@ Notifications.setNotificationHandler({
 });
 
 export default function HomeScreen() {
-  const [habito, setHabito] = useState("");
-  const [completado, setCompletado] = useState(false);
+  // Obtenemos el hábito guardado en Zustand
+  const habito = useHabitStore((state) => state.habito);
 
+  // Obtenemos la función que marca el hábito como completado
+  const marcarHabito = useHabitStore((state) => state.marcarCompletado);
+
+  // Al abrir la pantalla, cargamos el hábito y configuramos notificaciones
   useEffect(() => {
     cargarHabito();
     configurarNotificaciones();
   }, []);
 
+  // Recuperamos el hábito que se guardó anteriormente en el teléfono
   const cargarHabito = async () => {
     const habitoGuardado = await AsyncStorage.getItem("habito");
 
+    // Comprobamos que exista un hábito guardado
     if (habitoGuardado) {
       const datos = JSON.parse(habitoGuardado);
-      setHabito(datos.nombre);
-      setCompletado(datos.completado);
+
+      // Guardamos los datos recuperados en el estado global
+      useHabitStore.getState().agregarHabito(datos);
     }
   };
 
+  // Solicitamos permiso para enviar notificaciones
   const configurarNotificaciones = async () => {
     await Notifications.requestPermissionsAsync();
   };
 
+  // Marcamos el hábito como completado y guardamos el cambio
   const marcarCompletado = async () => {
-    const habitoGuardado = await AsyncStorage.getItem("habito");
+    if (!habito) return;
 
-    if (habitoGuardado) {
-      const datos = JSON.parse(habitoGuardado);
+    // Actualizamos el estado global
+    marcarHabito();
 
-      datos.completado = true;
+    // Actualizamos también el almacenamiento del teléfono
+    const habitoActualizado = {
+      ...habito,
+      completado: true,
+    };
 
-      await AsyncStorage.setItem("habito", JSON.stringify(datos));
-
-      setCompletado(true);
-    }
+    await AsyncStorage.setItem("habito", JSON.stringify(habitoActualizado));
   };
 
+  // Enviamos una notificación local de prueba
   const enviarNotificacion = async () => {
     await Notifications.scheduleNotificationAsync({
       content: {
@@ -66,13 +81,13 @@ export default function HomeScreen() {
 
       {habito ? (
         <>
-          <Text style={styles.habito}>🏋️ {habito}</Text>
+          <Text style={styles.habito}>🏋️ {habito.nombre}</Text>
 
           <Text style={styles.estado}>
-            Estado: {completado ? "Completado ✅" : "Pendiente"}
+            Estado: {habito.completado ? "Completado ✅" : "Pendiente"}
           </Text>
 
-          {!completado && (
+          {!habito.completado && (
             <Button title="Marcar como completado" onPress={marcarCompletado} />
           )}
         </>
@@ -94,6 +109,7 @@ export default function HomeScreen() {
   );
 }
 
+// Estilos visuales de la pantalla
 const styles = StyleSheet.create({
   container: {
     flex: 1,
