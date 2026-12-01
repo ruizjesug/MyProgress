@@ -11,8 +11,11 @@ import {
   View,
 } from "react-native";
 
-// Herramienta de Expo para acceder a la cámara y galería
+// Herramienta de Expo para acceder a la camara y galeria
 import * as ImagePicker from "expo-image-picker";
+
+// Herramienta de Expo para obtener la ubicacion GPS
+import * as Location from "expo-location";
 
 // Importamos nuestro estado global
 import { useHabitStore } from "@/habit-store";
@@ -24,12 +27,17 @@ export default function AddHabitScreen() {
   // Guardamos la ruta de la foto seleccionada
   const [fotoUri, setFotoUri] = useState<string | undefined>();
 
-  // Abrimos la galería para elegir una imagen
+  // Guardamos las coordenadas del lugar
+  const [ubicacion, setUbicacion] = useState<
+    { latitude: number; longitude: number } | undefined
+  >();
+
+  // Abrimos la galeria para elegir una imagen
   const seleccionarFoto = async () => {
     // Solicitamos permiso para acceder a las fotos
     const permiso = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-    // Comprobamos si el usuario concedió el permiso
+    // Comprobamos si el usuario concedio el permiso
     if (!permiso.granted) {
       Alert.alert(
         "Permiso necesario",
@@ -38,68 +46,95 @@ export default function AddHabitScreen() {
       return;
     }
 
-    // Abrimos la galería del teléfono
+    // Abrimos la galeria del telefono
     const resultado = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
       allowsEditing: true,
       quality: 0.7,
     });
 
-    // Si el usuario eligió una foto, guardamos su ruta
+    // Si el usuario eligio una foto, guardamos su ruta
     if (!resultado.canceled) {
       setFotoUri(resultado.assets[0].uri);
     }
   };
 
-  // Abrimos la cámara para tomar una foto
+  // Abrimos la camara para tomar una foto
   const tomarFoto = async () => {
-    // Solicitamos permiso para utilizar la cámara
+    // Solicitamos permiso para utilizar la camara
     const permiso = await ImagePicker.requestCameraPermissionsAsync();
 
-    // Comprobamos si el usuario concedió el permiso
+    // Comprobamos si el usuario concedio el permiso
     if (!permiso.granted) {
       Alert.alert(
         "Permiso necesario",
-        "Necesitamos permiso para utilizar la cámara.",
+        "Necesitamos permiso para utilizar la camara.",
       );
       return;
     }
 
-    // Abrimos la cámara del teléfono
+    // Abrimos la camara del telefono
     const resultado = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
       quality: 0.7,
     });
 
-    // Si se tomó una foto, guardamos su ruta
+    // Si se tomo una foto, guardamos su ruta
     if (!resultado.canceled) {
       setFotoUri(resultado.assets[0].uri);
     }
   };
 
-  // Guardamos el nuevo hábito
-  const guardarHabito = async () => {
-    // Evitamos guardar un hábito sin nombre
-    if (nombre.trim() === "") {
-      Alert.alert("Atención", "Escribe el nombre del hábito");
+  // Obtenemos la ubicacion actual del telefono
+  const obtenerUbicacion = async () => {
+    // Solicitamos permiso para acceder a la ubicacion
+    const permiso = await Location.requestForegroundPermissionsAsync();
+
+    // Comprobamos si el usuario concedio el permiso
+    if (permiso.status !== "granted") {
+      Alert.alert(
+        "Permiso necesario",
+        "Necesitamos permiso para obtener tu ubicacion.",
+      );
       return;
     }
 
-    // Creamos el objeto que representa nuestro hábito
+    // Obtenemos las coordenadas actuales
+    const posicion = await Location.getCurrentPositionAsync({});
+
+    // Guardamos la latitud y longitud
+    setUbicacion({
+      latitude: posicion.coords.latitude,
+      longitude: posicion.coords.longitude,
+    });
+
+    Alert.alert("Ubicacion guardada", "Se guardaron las coordenadas GPS.");
+  };
+
+  // Guardamos el nuevo habito
+  const guardarHabito = async () => {
+    // Evitamos guardar un habito sin nombre
+    if (nombre.trim() === "") {
+      Alert.alert("Atencion", "Escribe el nombre del habito");
+      return;
+    }
+
+    // Creamos el objeto que representa nuestro habito
     const nuevoHabito = {
       nombre: nombre.trim(),
       completado: false,
       fotoUri,
+      ubicacion,
     };
 
-    // Guardamos el hábito en el almacenamiento local del teléfono
+    // Guardamos el habito en el almacenamiento local del telefono
     await AsyncStorage.setItem("habito", JSON.stringify(nuevoHabito));
 
-    // Compartimos el hábito con las demás pantallas usando Zustand
+    // Compartimos el habito con las demas pantallas usando Zustand
     useHabitStore.getState().agregarHabito(nuevoHabito);
 
     // Avisamos al usuario y volvemos a Inicio
-    Alert.alert("¡Correcto!", "Hábito guardado", [
+    Alert.alert("Correcto", "Habito guardado", [
       {
         text: "OK",
         onPress: () => router.push("/home"),
@@ -109,9 +144,9 @@ export default function AddHabitScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Agregar hábito</Text>
+      <Text style={styles.title}>Agregar habito</Text>
 
-      {/* Campo donde el usuario escribe el nombre del hábito */}
+      {/* Campo donde el usuario escribe el nombre del habito */}
       <TextInput
         style={styles.input}
         placeholder="Ej. Entrenar en el gimnasio"
@@ -119,17 +154,17 @@ export default function AddHabitScreen() {
         onChangeText={setNombre}
       />
 
-      {/* Botón para seleccionar una foto de la galería */}
+      {/* Boton para seleccionar una foto de la galeria */}
       <View style={styles.boton}>
-        <Button title="Elegir foto de galería" onPress={seleccionarFoto} />
+        <Button title="Elegir foto de galeria" onPress={seleccionarFoto} />
       </View>
 
-      {/* Botón para tomar una foto con la cámara */}
+      {/* Boton para tomar una foto con la camara */}
       <View style={styles.boton}>
         <Button title="Tomar foto" onPress={tomarFoto} />
       </View>
 
-      {/* Mostramos una vista previa si se eligió una foto */}
+      {/* Mostramos una vista previa si se eligio una foto */}
       {fotoUri && (
         <Image
           source={{ uri: fotoUri }}
@@ -138,9 +173,23 @@ export default function AddHabitScreen() {
         />
       )}
 
-      {/* Botón para guardar el hábito */}
+      {/* Boton para obtener la ubicacion GPS */}
       <View style={styles.boton}>
-        <Button title="Guardar hábito" onPress={guardarHabito} />
+        <Button title="Guardar ubicacion GPS" onPress={obtenerUbicacion} />
+      </View>
+
+      {/* Mostramos las coordenadas si ya se obtuvieron */}
+      {ubicacion && (
+        <Text style={styles.coordenadas}>
+          Latitud: {ubicacion.latitude.toFixed(5)}
+          {"\n"}
+          Longitud: {ubicacion.longitude.toFixed(5)}
+        </Text>
+      )}
+
+      {/* Boton para guardar el habito */}
+      <View style={styles.boton}>
+        <Button title="Guardar habito" onPress={guardarHabito} />
       </View>
     </View>
   );
@@ -175,5 +224,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignSelf: "center",
     marginTop: 20,
+  },
+  coordenadas: {
+    fontSize: 14,
+    textAlign: "center",
+    marginTop: 15,
   },
 });
