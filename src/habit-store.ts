@@ -4,54 +4,46 @@ import { create } from "zustand";
 export type Habit = {
   nombre: string;
   completado: boolean;
-
-  // Guarda la direccion de la foto seleccionada o tomada
-  // Es opcional porque un habito puede no tener foto
   fotoUri?: string;
-
-  // Guarda las coordenadas del lugar donde se realiza el habito
-  // Es opcional porque no siempre queremos guardar una ubicacion
   ubicacion?: {
     latitude: number;
     longitude: number;
   };
+  contacto?: {
+    id: string;
+    nombre: string;
+    telefono?: string;
+  };
 };
 
-// Define los datos y las funciones que tendra nuestro estado global
+// Define el estado global y sus funciones
 type HabitStore = {
   habito: Habit | null;
-
-  // Guarda un habito nuevo
   agregarHabito: (habito: Habit) => void;
-
-  // Actualiza los datos de un habito existente
-  actualizarHabito: (habito: Habit) => void;
-
-  // Marca el habito como completado
+  actualizarHabito: (datos: Partial<Habit>) => void;
   marcarCompletado: () => void;
-
-  // Elimina el habito guardado
   eliminarHabito: () => void;
 };
 
-// Creamos el estado global usando Zustand
-// Asi podemos compartir el habito entre distintas pantallas
+// Creamos el estado global con Zustand
 export const useHabitStore = create<HabitStore>((set) => ({
-  // Al iniciar, todavia no tenemos ningun habito
   habito: null,
 
-  // Reemplaza el habito actual por uno nuevo
+  // Guarda un habito nuevo
   agregarHabito: (habito) => set({ habito }),
 
-  // Actualiza el habito con los nuevos datos
-  actualizarHabito: (habito) => set({ habito }),
+  // Actualiza solo los datos recibidos
+  actualizarHabito: (datos) =>
+    set((state) => ({
+      habito: state.habito ? { ...state.habito, ...datos } : null,
+    })),
 
-  // Cambia completado a true sin perder el resto de los datos
+  // Marca el habito como completado
   marcarCompletado: () =>
     set((state) => ({
       habito: state.habito ? { ...state.habito, completado: true } : null,
     })),
 
-  // Deja el estado vacio
+  // Elimina el habito actual
   eliminarHabito: () => set({ habito: null }),
 }));

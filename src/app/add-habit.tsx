@@ -4,40 +4,55 @@ import { useState } from "react";
 import {
   Alert,
   Button,
+  FlatList,
   Image,
+  Modal,
+  Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from "react-native";
 
-// Herramienta de Expo para acceder a la camara y galeria
+// Herramientas para acceder a los recursos del telefono
+import * as Calendar from "expo-calendar/legacy";
+import * as Contacts from "expo-contacts";
 import * as ImagePicker from "expo-image-picker";
-
-// Herramienta de Expo para obtener la ubicacion GPS
 import * as Location from "expo-location";
 
-// Importamos nuestro estado global
+// Estado global
 import { useHabitStore } from "@/habit-store";
 
+type ContactoSeleccionado = {
+  id: string;
+  nombre: string;
+  telefono?: string;
+};
+
+type ContactoLista = {
+  id: string;
+  nombre: string;
+  telefono?: string;
+};
+
 export default function AddHabitScreen() {
-  // Guardamos temporalmente el nombre que escribe el usuario
   const [nombre, setNombre] = useState("");
-
-  // Guardamos la ruta de la foto seleccionada
   const [fotoUri, setFotoUri] = useState<string | undefined>();
-
-  // Guardamos las coordenadas del lugar
   const [ubicacion, setUbicacion] = useState<
     { latitude: number; longitude: number } | undefined
   >();
+  const [contacto, setContacto] = useState<ContactoSeleccionado | undefined>();
 
-  // Abrimos la galeria para elegir una imagen
+  const [contactos, setContactos] = useState<ContactoLista[]>([]);
+  const [mostrarContactos, setMostrarContactos] = useState(false);
+
+  const [estadoCalendario, setEstadoCalendario] = useState("Pendiente");
+
+  // Elegir una foto de la galeria
   const seleccionarFoto = async () => {
-    // Solicitamos permiso para acceder a las fotos
     const permiso = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
-    // Comprobamos si el usuario concedio el permiso
     if (!permiso.granted) {
       Alert.alert(
         "Permiso necesario",
@@ -46,25 +61,21 @@ export default function AddHabitScreen() {
       return;
     }
 
-    // Abrimos la galeria del telefono
     const resultado = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ["images"],
       allowsEditing: true,
       quality: 0.7,
     });
 
-    // Si el usuario eligio una foto, guardamos su ruta
     if (!resultado.canceled) {
       setFotoUri(resultado.assets[0].uri);
     }
   };
 
-  // Abrimos la camara para tomar una foto
+  // Tomar una foto con la camara
   const tomarFoto = async () => {
-    // Solicitamos permiso para utilizar la camara
     const permiso = await ImagePicker.requestCameraPermissionsAsync();
 
-    // Comprobamos si el usuario concedio el permiso
     if (!permiso.granted) {
       Alert.alert(
         "Permiso necesario",
@@ -73,24 +84,20 @@ export default function AddHabitScreen() {
       return;
     }
 
-    // Abrimos la camara del telefono
     const resultado = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
       quality: 0.7,
     });
 
-    // Si se tomo una foto, guardamos su ruta
     if (!resultado.canceled) {
       setFotoUri(resultado.assets[0].uri);
     }
   };
 
-  // Obtenemos la ubicacion actual del telefono
+  // Obtener la ubicacion GPS
   const obtenerUbicacion = async () => {
-    // Solicitamos permiso para acceder a la ubicacion
     const permiso = await Location.requestForegroundPermissionsAsync();
 
-    // Comprobamos si el usuario concedio el permiso
     if (permiso.status !== "granted") {
       Alert.alert(
         "Permiso necesario",
@@ -99,10 +106,10 @@ export default function AddHabitScreen() {
       return;
     }
 
-    // Obtenemos las coordenadas actuales
-    const posicion = await Location.getCurrentPositionAsync({});
+    const posicion = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+    });
 
-    // Guardamos la latitud y longitud
     setUbicacion({
       latitude: posicion.coords.latitude,
       longitude: posicion.coords.longitude,
@@ -111,29 +118,130 @@ export default function AddHabitScreen() {
     Alert.alert("Ubicacion guardada", "Se guardaron las coordenadas GPS.");
   };
 
-  // Guardamos el nuevo habito
-  const guardarHabito = async () => {
-    // Evitamos guardar un habito sin nombre
-    if (nombre.trim() === "") {
-      Alert.alert("Atencion", "Escribe el nombre del habito");
+  // Acceder a los contactos
+  const abrirContactos = async () => {
+    const permiso = await Contacts.requestPermissionsAsync();
+
+    if (permiso.status !== "granted") {
+      Alert.alert(
+        "Permiso necesario",
+        "Necesitamos permiso para acceder a tus contactos.",
+      );
       return;
     }
 
-    // Creamos el objeto que representa nuestro habito
+    const resultado = await Contacts.getContactsAsync({
+      fields: [Contacts.Fields.Name, Contacts.Fields.PhoneNumbers],
+    });
+
+    const listaContactos = resultado.data
+      .filter((persona) => persona.name)
+      .map((persona, index) => ({
+        id: persona.id ?? String(index),
+        nombre: persona.name ?? "Contacto",
+        telefono: persona.phoneNumbers?.[0]?.number,
+      }));
+
+    setContactos(listaContactos);
+    setMostrarContactos(true);
+  };
+
+  // Elegir un contacto
+  const seleccionarContacto = (persona: ContactoLista) => {
+    setContacto({
+      id: persona.id,
+      nombre: persona.nombre,
+      telefono: persona.telefono,
+    });
+
+    setMostrarContactos(false);
+  };
+
+  // Crear un evento en el calendario
+  const guardarEnCalendario = async () => {
+    if (nombre.trim() === "") {
+      Alert.alert("Atencion", "Escribe el nombre del habito primero.");
+      return;
+    }
+
+    try {
+      setEstadoCalendario("Solicitando permiso");
+
+      const permisoActual = await Calendar.getCalendarPermissionsAsync();
+
+      const permiso = permisoActual.granted
+        ? permisoActual
+        : await Calendar.requestCalendarPermissionsAsync();
+
+      if (!permiso.granted) {
+        setEstadoCalendario("Denegado");
+
+        Alert.alert(
+          "Permiso denegado",
+          "No se puede crear el evento sin acceso al calendario.",
+        );
+        return;
+      }
+
+      setEstadoCalendario("Concedido");
+
+      const calendarios = await Calendar.getCalendarsAsync(
+        Calendar.EntityTypes.EVENT,
+      );
+
+      const calendario =
+        calendarios.find(
+          (item) => item.isPrimary && item.allowsModifications,
+        ) ?? calendarios.find((item) => item.allowsModifications);
+
+      if (!calendario) {
+        Alert.alert(
+          "Error",
+          "No se encontro un calendario donde guardar el evento.",
+        );
+        return;
+      }
+
+      const fechaInicio = new Date();
+      fechaInicio.setMinutes(0, 0, 0);
+      fechaInicio.setHours(fechaInicio.getHours() + 1);
+
+      const fechaFin = new Date(fechaInicio.getTime() + 30 * 60 * 1000);
+
+      await Calendar.createEventAsync(calendario.id, {
+        title: `MyProgress - ${nombre.trim()}`,
+        startDate: fechaInicio,
+        endDate: fechaFin,
+        notes: `Evento vinculado al habito: ${nombre.trim()}`,
+      });
+
+      Alert.alert("Correcto", "Evento creado en el calendario.");
+    } catch {
+      setEstadoCalendario("Error");
+
+      Alert.alert("Error", "No se pudo crear el evento en el calendario.");
+    }
+  };
+
+  // Guardar el habito
+  const guardarHabito = async () => {
+    if (nombre.trim() === "") {
+      Alert.alert("Atencion", "Escribe el nombre del habito.");
+      return;
+    }
+
     const nuevoHabito = {
       nombre: nombre.trim(),
       completado: false,
       fotoUri,
       ubicacion,
+      contacto,
     };
 
-    // Guardamos el habito en el almacenamiento local del telefono
     await AsyncStorage.setItem("habito", JSON.stringify(nuevoHabito));
 
-    // Compartimos el habito con las demas pantallas usando Zustand
     useHabitStore.getState().agregarHabito(nuevoHabito);
 
-    // Avisamos al usuario y volvemos a Inicio
     Alert.alert("Correcto", "Habito guardado", [
       {
         text: "OK",
@@ -143,10 +251,9 @@ export default function AddHabitScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Agregar habito</Text>
 
-      {/* Campo donde el usuario escribe el nombre del habito */}
       <TextInput
         style={styles.input}
         placeholder="Ej. Entrenar en el gimnasio"
@@ -154,17 +261,14 @@ export default function AddHabitScreen() {
         onChangeText={setNombre}
       />
 
-      {/* Boton para seleccionar una foto de la galeria */}
       <View style={styles.boton}>
         <Button title="Elegir foto de galeria" onPress={seleccionarFoto} />
       </View>
 
-      {/* Boton para tomar una foto con la camara */}
       <View style={styles.boton}>
         <Button title="Tomar foto" onPress={tomarFoto} />
       </View>
 
-      {/* Mostramos una vista previa si se eligio una foto */}
       {fotoUri && (
         <Image
           source={{ uri: fotoUri }}
@@ -173,12 +277,10 @@ export default function AddHabitScreen() {
         />
       )}
 
-      {/* Boton para obtener la ubicacion GPS */}
       <View style={styles.boton}>
         <Button title="Guardar ubicacion GPS" onPress={obtenerUbicacion} />
       </View>
 
-      {/* Mostramos las coordenadas si ya se obtuvieron */}
       {ubicacion && (
         <Text style={styles.coordenadas}>
           Latitud: {ubicacion.latitude.toFixed(5)}
@@ -187,25 +289,91 @@ export default function AddHabitScreen() {
         </Text>
       )}
 
-      {/* Boton para guardar el habito */}
+      <View style={styles.boton}>
+        <Button title="Elegir contacto" onPress={abrirContactos} />
+      </View>
+
+      {contacto && (
+        <View style={styles.contacto}>
+          <Text style={styles.textoContacto}>Contacto: {contacto.nombre}</Text>
+
+          {contacto.telefono && (
+            <Text style={styles.textoContacto}>
+              Telefono: {contacto.telefono}
+            </Text>
+          )}
+
+          <Button
+            title="Quitar contacto"
+            onPress={() => setContacto(undefined)}
+          />
+        </View>
+      )}
+
+      <View style={styles.seccionCalendario}>
+        <Text style={styles.subtitulo}>Calendario</Text>
+
+        <Text style={styles.estado}>Permiso: {estadoCalendario}</Text>
+
+        <View style={styles.boton}>
+          <Button title="Agregar al calendario" onPress={guardarEnCalendario} />
+        </View>
+      </View>
+
       <View style={styles.boton}>
         <Button title="Guardar habito" onPress={guardarHabito} />
       </View>
-    </View>
+
+      <Modal
+        visible={mostrarContactos}
+        animationType="slide"
+        onRequestClose={() => setMostrarContactos(false)}
+      >
+        <View style={styles.modalContainer}>
+          <Text style={styles.title}>Seleccionar contacto</Text>
+
+          <FlatList
+            data={contactos}
+            keyExtractor={(item) => item.id}
+            ListEmptyComponent={
+              <Text style={styles.estado}>No hay contactos disponibles</Text>
+            }
+            renderItem={({ item }) => (
+              <Pressable
+                style={styles.contactoFila}
+                onPress={() => seleccionarContacto(item)}
+              >
+                <Text style={styles.nombreContacto}>{item.nombre}</Text>
+
+                {item.telefono && (
+                  <Text style={styles.telefonoContacto}>{item.telefono}</Text>
+                )}
+              </Pressable>
+            )}
+          />
+
+          <Button title="Cancelar" onPress={() => setMostrarContactos(false)} />
+        </View>
+      </Modal>
+    </ScrollView>
   );
 }
 
-// Estilos visuales de la pantalla
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     padding: 20,
-    justifyContent: "center",
+    paddingTop: 35,
+    paddingBottom: 40,
   },
   title: {
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 25,
+    textAlign: "center",
+  },
+  subtitulo: {
+    fontSize: 18,
+    fontWeight: "bold",
     textAlign: "center",
   },
   input: {
@@ -229,5 +397,43 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
     marginTop: 15,
+  },
+  contacto: {
+    marginTop: 15,
+    alignItems: "center",
+  },
+  textoContacto: {
+    fontSize: 14,
+    textAlign: "center",
+    marginBottom: 5,
+  },
+  seccionCalendario: {
+    marginTop: 25,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 10,
+  },
+  modalContainer: {
+    flex: 1,
+    padding: 20,
+    paddingTop: 60,
+  },
+  contactoFila: {
+    padding: 15,
+    borderBottomWidth: 1,
+    borderBottomColor: "#ddd",
+  },
+  nombreContacto: {
+    fontSize: 16,
+    fontWeight: "bold",
+  },
+  telefonoContacto: {
+    fontSize: 14,
+    marginTop: 4,
+  },
+  estado: {
+    textAlign: "center",
+    marginTop: 10,
   },
 });
