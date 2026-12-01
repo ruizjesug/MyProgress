@@ -1,56 +1,54 @@
-# Welcome to your Expo app 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# MyProgress 📱
 
-## Get started
+MyProgress es una aplicacion que estoy desarrollando para el seguimiento de habitos personales.
 
-1. Install dependencies
+La idea es poder crear habitos, marcar cuando los completo y guardar informacion relacionada, como fotos, ubicacion y contactos.
 
-   ```bash
-   npm install
-   ```
+El proyecto esta hecho con React Native, Expo y TypeScript.
 
-2. Start the app
+## Como iniciar el proyecto
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Primero hay que instalar las dependencias:
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Despues, para iniciar la aplicacion:
 
-### Other setup steps
+```bash
+npx expo start
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Cuando se inicia Expo, aparece un codigo QR que se puede escanear con Expo Go para probar la app en el telefono.
 
-## Learn more
+## Tecnologias utilizadas
 
-To learn more about developing your project with Expo, look at the following resources:
+- React Native
+- Expo
+- TypeScript
+- Expo Router
+- Zustand
+- AsyncStorage
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Funciones de la aplicacion
 
-## Join the community
+- Crear y guardar habitos.
+- Marcar habitos como completados.
+- Guardar fotos usando la camara o la galeria.
+- Obtener la ubicacion GPS.
+- Seleccionar contactos del telefono.
+- Crear eventos en el calendario.
 
-Join our community of developers creating universal apps.
+## Pruebas
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Para ejecutar las pruebas del proyecto:
+
+```bash
+npm test
+```
+
+## Proyecto
+
+Este proyecto forma parte de la asignatura de Aplicaciones Moviles y se va desarrollando poco a poco, incorporando los requisitos de cada parcial.
