@@ -2,12 +2,12 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { Button, StyleSheet, Text, View } from "react-native";
+import { Button, Image, StyleSheet, Text, View } from "react-native";
 
-// Importamos nuestro estado global de hábitos
-import { useHabitStore } from "@/store/habit-store";
+// Importamos el estado global de habitos desde src
+import { useHabitStore } from "@/habit-store";
 
-// Configuramos cómo se muestran las notificaciones
+// Configuramos como se muestran las notificaciones
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowBanner: true,
@@ -18,23 +18,23 @@ Notifications.setNotificationHandler({
 });
 
 export default function HomeScreen() {
-  // Obtenemos el hábito guardado en Zustand
+  // Obtenemos el habito guardado en Zustand
   const habito = useHabitStore((state) => state.habito);
 
-  // Obtenemos la función que marca el hábito como completado
+  // Obtenemos la funcion que marca el habito como completado
   const marcarHabito = useHabitStore((state) => state.marcarCompletado);
 
-  // Al abrir la pantalla, cargamos el hábito y configuramos notificaciones
+  // Al abrir la pantalla, cargamos el habito y configuramos notificaciones
   useEffect(() => {
     cargarHabito();
     configurarNotificaciones();
   }, []);
 
-  // Recuperamos el hábito que se guardó anteriormente en el teléfono
+  // Recuperamos el habito que se guardo anteriormente en el telefono
   const cargarHabito = async () => {
     const habitoGuardado = await AsyncStorage.getItem("habito");
 
-    // Comprobamos que exista un hábito guardado
+    // Comprobamos que exista un habito guardado
     if (habitoGuardado) {
       const datos = JSON.parse(habitoGuardado);
 
@@ -48,14 +48,14 @@ export default function HomeScreen() {
     await Notifications.requestPermissionsAsync();
   };
 
-  // Marcamos el hábito como completado y guardamos el cambio
+  // Marcamos el habito como completado y guardamos el cambio
   const marcarCompletado = async () => {
     if (!habito) return;
 
     // Actualizamos el estado global
     marcarHabito();
 
-    // Actualizamos también el almacenamiento del teléfono
+    // Actualizamos tambien el almacenamiento del telefono
     const habitoActualizado = {
       ...habito,
       completado: true,
@@ -64,7 +64,7 @@ export default function HomeScreen() {
     await AsyncStorage.setItem("habito", JSON.stringify(habitoActualizado));
   };
 
-  // Enviamos una notificación local de prueba
+  // Enviamos una notificacion local de prueba
   const enviarNotificacion = async () => {
     await Notifications.scheduleNotificationAsync({
       content: {
@@ -83,6 +83,15 @@ export default function HomeScreen() {
         <>
           <Text style={styles.habito}>🏋️ {habito.nombre}</Text>
 
+          {/* Mostramos la foto solo si el habito tiene una */}
+          {habito.fotoUri && (
+            <Image
+              source={{ uri: habito.fotoUri }}
+              style={styles.foto}
+              resizeMode="cover"
+            />
+          )}
+
           <Text style={styles.estado}>
             Estado: {habito.completado ? "Completado ✅" : "Pendiente"}
           </Text>
@@ -92,18 +101,18 @@ export default function HomeScreen() {
           )}
         </>
       ) : (
-        <Text style={styles.estado}>No tienes hábitos registrados</Text>
+        <Text style={styles.estado}>No tienes habitos registrados</Text>
       )}
 
       <View style={styles.boton}>
         <Button
-          title="Agregar hábito"
+          title="Agregar habito"
           onPress={() => router.push("/add-habit")}
         />
       </View>
 
       <View style={styles.boton}>
-        <Button title="Probar notificación" onPress={enviarNotificacion} />
+        <Button title="Probar notificacion" onPress={enviarNotificacion} />
       </View>
     </View>
   );
@@ -133,5 +142,12 @@ const styles = StyleSheet.create({
   },
   boton: {
     marginTop: 15,
+  },
+  foto: {
+    width: 180,
+    height: 180,
+    borderRadius: 12,
+    alignSelf: "center",
+    marginBottom: 20,
   },
 });

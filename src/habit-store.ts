@@ -4,6 +4,10 @@ import { create } from "zustand";
 export type Habit = {
   nombre: string;
   completado: boolean;
+
+  // Guarda la dirección de la foto seleccionada o tomada
+  // Es opcional porque un hábito puede no tener foto
+  fotoUri?: string;
 };
 
 // Define los datos y las funciones que tendrá nuestro estado global
@@ -35,7 +39,7 @@ export const useHabitStore = create<HabitStore>((set) => ({
   // Actualiza el hábito con los nuevos datos
   actualizarHabito: (habito) => set({ habito }),
 
-  // Cambia completado a true sin perder el nombre del hábito
+  // Cambia completado a true sin perder el resto de los datos
   marcarCompletado: () =>
     set((state) => ({
       habito: state.habito ? { ...state.habito, completado: true } : null,
