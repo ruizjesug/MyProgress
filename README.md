@@ -111,3 +111,7 @@ npx expo start
 El código fuente del proyecto se encuentra disponible en GitHub:
 
 https://github.com/ruizjesug/MyProgress
+
+## VIDEO YOUTUBE DE LA APP CORRIENDO
+
+https://youtube.com/shorts/huNyL8UcQyM?is=T2pgPpvvlGxwVU_G
