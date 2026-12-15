@@ -1,3 +1,4 @@
+import { beforeEach, expect, test } from "@jest/globals";
 import { useHabitStore } from "./habit-store";
 
 // Antes de cada prueba, dejamos el estado limpio

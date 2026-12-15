@@ -1,7 +1,6 @@
-// Pantalla para anadir un nuevo hábito, incluyendo opciones para agregar foto, ubicación, contacto y evento en el calendario.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { router } from "expo-router";
-import { useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Button,
@@ -18,7 +17,7 @@ import {
 
 // Herramientas para acceder a los recursos del telefono
 import * as Calendar from "expo-calendar/legacy";
-import * as Contacts from "expo-contacts";
+import * as Contacts from "expo-contacts/legacy";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 
@@ -38,6 +37,9 @@ type ContactoLista = {
 };
 
 export default function AddHabitScreen() {
+  const { modo } = useLocalSearchParams<{ modo?: string }>();
+  const esEdicion = modo === "editar";
+
   const [nombre, setNombre] = useState("");
   const [fotoUri, setFotoUri] = useState<string | undefined>();
   const [ubicacion, setUbicacion] = useState<
@@ -49,6 +51,20 @@ export default function AddHabitScreen() {
   const [mostrarContactos, setMostrarContactos] = useState(false);
 
   const [estadoCalendario, setEstadoCalendario] = useState("Pendiente");
+
+  // Cargar los datos del habito cuando estamos editando
+  useEffect(() => {
+    if (!esEdicion) return;
+
+    const habitoActual = useHabitStore.getState().habito;
+
+    if (habitoActual) {
+      setNombre(habitoActual.nombre);
+      setFotoUri(habitoActual.fotoUri);
+      setUbicacion(habitoActual.ubicacion);
+      setContacto(habitoActual.contacto);
+    }
+  }, [esEdicion]);
 
   // Elegir una foto de la galeria
   const seleccionarFoto = async () => {
@@ -224,36 +240,52 @@ export default function AddHabitScreen() {
     }
   };
 
-  // Guardar el habito
+  // Guardar o actualizar el habito
   const guardarHabito = async () => {
     if (nombre.trim() === "") {
       Alert.alert("Atencion", "Escribe el nombre del habito.");
       return;
     }
 
-    const nuevoHabito = {
-      nombre: nombre.trim(),
-      completado: false,
-      fotoUri,
-      ubicacion,
-      contacto,
-    };
+    try {
+      const habitoActual = useHabitStore.getState().habito;
 
-    await AsyncStorage.setItem("habito", JSON.stringify(nuevoHabito));
+      const nuevoHabito = {
+        nombre: nombre.trim(),
+        completado: esEdicion ? (habitoActual?.completado ?? false) : false,
+        fotoUri,
+        ubicacion,
+        contacto,
+      };
 
-    useHabitStore.getState().agregarHabito(nuevoHabito);
+      await AsyncStorage.setItem("habito", JSON.stringify(nuevoHabito));
 
-    Alert.alert("Correcto", "Habito guardado", [
-      {
-        text: "OK",
-        onPress: () => router.push("/home"),
-      },
-    ]);
+      if (esEdicion) {
+        useHabitStore.getState().actualizarHabito(nuevoHabito);
+      } else {
+        useHabitStore.getState().agregarHabito(nuevoHabito);
+      }
+
+      Alert.alert(
+        "Correcto",
+        esEdicion ? "Habito actualizado" : "Habito guardado",
+        [
+          {
+            text: "OK",
+            onPress: () => router.replace("/home"),
+          },
+        ],
+      );
+    } catch {
+      Alert.alert("Error", "No se pudo guardar el habito.");
+    }
   };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.title}>Agregar habito</Text>
+      <Text style={styles.title}>
+        {esEdicion ? "Editar habito" : "Agregar habito"}
+      </Text>
 
       <TextInput
         style={styles.input}
@@ -322,7 +354,10 @@ export default function AddHabitScreen() {
       </View>
 
       <View style={styles.boton}>
-        <Button title="Guardar habito" onPress={guardarHabito} />
+        <Button
+          title={esEdicion ? "Guardar cambios" : "Guardar habito"}
+          onPress={guardarHabito}
+        />
       </View>
 
       <Modal

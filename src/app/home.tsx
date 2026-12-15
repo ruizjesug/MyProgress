@@ -28,6 +28,55 @@ export default function HomeScreen() {
   const habito = useHabitStore((state) => state.habito);
   const marcarHabito = useHabitStore((state) => state.marcarCompletado);
 
+  // Mostrar opciones para gestionar el hábito
+  const mostrarOpcionesHabito = () => {
+    Alert.alert("Gestionar hábito", "¿Qué deseas hacer?", [
+      {
+        text: "Editar",
+        onPress: () =>
+          router.push({
+            pathname: "/add-habit",
+            params: { modo: "editar" },
+          }),
+      },
+      {
+        text: "Eliminar",
+        style: "destructive",
+        onPress: confirmarEliminacion,
+      },
+      {
+        text: "Cancelar",
+        style: "cancel",
+      },
+    ]);
+  };
+
+  // Confirmar y eliminar el hábito
+  const confirmarEliminacion = () => {
+    Alert.alert(
+      "Eliminar hábito",
+      "¿Seguro que quieres eliminar este hábito? Esta acción no se puede deshacer.",
+      [
+        {
+          text: "Cancelar",
+          style: "cancel",
+        },
+        {
+          text: "Eliminar",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await AsyncStorage.removeItem("habito");
+              useHabitStore.getState().eliminarHabito();
+            } catch {
+              Alert.alert("Error", "No se pudo eliminar el hábito.");
+            }
+          },
+        },
+      ],
+    );
+  };
+
   useEffect(() => {
     cargarHabito();
     configurarNotificaciones();
@@ -132,9 +181,22 @@ export default function HomeScreen() {
             </Text>
           </View>
 
-          <Text style={styles.nombreHabito}>
-            {habito ? habito.nombre : "Entrenar"}
-          </Text>
+          {/* Nombre del hábito y botón de opciones */}
+          <View style={styles.filaNombreHabito}>
+            <Text style={styles.nombreHabito}>
+              {habito ? habito.nombre : "Entrenar"}
+            </Text>
+
+            {habito && (
+              <Pressable
+                style={styles.botonOpciones}
+                onPress={mostrarOpcionesHabito}
+                accessibilityLabel="Gestionar hábito"
+              >
+                <Text style={styles.botonOpcionesTexto}>⋯</Text>
+              </Pressable>
+            )}
+          </View>
 
           <Text style={styles.textoTarjeta}>
             {habito?.completado
@@ -192,29 +254,38 @@ export default function HomeScreen() {
         <Text style={styles.seccionTitulo}>Tu actividad</Text>
 
         <View style={styles.tarjetasInfo}>
-          <View style={styles.tarjetaInfo}>
+          <Pressable
+            style={styles.tarjetaInfo}
+            onPress={() => router.push("/add-habit?modo=editar")}
+          >
             <Text style={styles.infoEmoji}>📸</Text>
             <Text style={styles.infoTitulo}>Foto</Text>
             <Text style={styles.infoTexto}>
               {habito?.fotoUri ? "Añadida" : "Sin foto"}
             </Text>
-          </View>
+          </Pressable>
 
-          <View style={styles.tarjetaInfo}>
+          <Pressable
+            style={styles.tarjetaInfo}
+            onPress={() => router.push("/add-habit?modo=editar")}
+          >
             <Text style={styles.infoEmoji}>📍</Text>
             <Text style={styles.infoTitulo}>Ubicación</Text>
             <Text style={styles.infoTexto}>
               {habito?.ubicacion ? "Guardada" : "Sin ubicación"}
             </Text>
-          </View>
+          </Pressable>
 
-          <View style={styles.tarjetaInfo}>
+          <Pressable
+            style={styles.tarjetaInfo}
+            onPress={() => router.push("/add-habit?modo=editar")}
+          >
             <Text style={styles.infoEmoji}>👤</Text>
             <Text style={styles.infoTitulo}>Contacto</Text>
             <Text style={styles.infoTexto}>
               {habito?.contacto ? "Añadido" : "Sin contacto"}
             </Text>
-          </View>
+          </Pressable>
         </View>
 
         {/* Acciones */}
@@ -231,7 +302,7 @@ export default function HomeScreen() {
           style={styles.botonNotificacion}
           onPress={enviarNotificacion}
         >
-          <Text style={styles.botonNotificacionTexto}>Probar notificación</Text>
+          <Text style={styles.botonNotificacionTexto}>Enviar recordatorio</Text>
         </Pressable>
 
         <Text style={styles.pie}>Cada día cuenta. Sigue adelante.</Text>
@@ -336,11 +407,35 @@ const styles = StyleSheet.create({
     letterSpacing: 1.5,
   },
 
+  filaNombreHabito: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+
   nombreHabito: {
+    flex: 1,
     fontSize: 26,
     fontWeight: "800",
     color: "#FFFFFF",
-    marginBottom: 8,
+    marginRight: 10,
+  },
+
+  botonOpciones: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: "#26344D",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  botonOpcionesTexto: {
+    color: "#FFFFFF",
+    fontSize: 28,
+    fontWeight: "700",
+    lineHeight: 30,
   },
 
   textoTarjeta: {

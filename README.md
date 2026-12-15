@@ -1,135 +1,113 @@
-<<<<<<< HEAD
+# MyProgress 💪
 
-# MyProgress 📱
+## Descripción del proyecto
 
-MyProgress es una aplicacion que estoy desarrollando para el seguimiento de habitos personales.
+MyProgress es una aplicación móvil que desarrollé para poder llevar un seguimiento de hábitos personales. La idea es que el usuario pueda registrar un hábito, consultar su progreso y añadir información relacionada con él.
 
-La idea es poder crear habitos, marcar cuando los completo y guardar informacion relacionada, como fotos, ubicacion y contactos.
-
-El proyecto esta hecho con React Native, Expo y TypeScript.
-
-## Como iniciar el proyecto
-
-Primero hay que instalar las dependencias:
-
-```bash
-npm install
-```
-
-Despues, para iniciar la aplicacion:
-
-```bash
-npx expo start
-```
-
-Cuando se inicia Expo, aparece un codigo QR que se puede escanear con Expo Go para probar la app en el telefono.
-
-## Tecnologias utilizadas
-
-- React Native
-- Expo
-- TypeScript
-- Expo Router
-- Zustand
-- AsyncStorage
-
-## Funciones de la aplicacion
-
-- Crear y guardar habitos.
-- Marcar habitos como completados.
-- Guardar fotos usando la camara o la galeria.
-- Obtener la ubicacion GPS.
-- Seleccionar contactos del telefono.
-- Crear eventos en el calendario.
-
-## Pruebas
-
-Para ejecutar las pruebas del proyecto:
-=======
-# MyProgress
-
-MyProgress es una aplicación móvil que estoy desarrollando para la asignatura de Aplicaciones Móviles. Su objetivo es ayudar a llevar un seguimiento de hábitos y comprobar el progreso realizado.
-
-## ¿Qué permite hacer?
-
-- Crear un hábito y guardarlo en el dispositivo.
-- Marcar un hábito como completado.
-- Añadir una foto desde la galería o hacer una con la cámara.
-- Guardar la ubicación actual del hábito.
-- Seleccionar un contacto y asociarlo.
-- Crear un evento en el calendario.
-- Enviar notificaciones locales.
-- Guardar los datos para que no se pierdan al cerrar la aplicación.
+En este segundo parcial agregué nuevas funcionalidades para utilizar diferentes herramientas del dispositivo, como la cámara, la galería, la ubicación, los contactos y el calendario.
 
 ## Tecnologías utilizadas
 
-Para desarrollar la aplicación he utilizado:
+- **React Native:** para desarrollar la aplicación móvil.
+- **Expo:** para facilitar el desarrollo y utilizar las funciones del dispositivo.
+- **TypeScript:** para trabajar con tipos de datos.
+- **Expo Router:** para gestionar la navegación entre pantallas.
+- **Zustand:** para gestionar el estado de la aplicación.
+- **AsyncStorage:** para guardar los datos en el dispositivo.
+- **Jest:** para realizar pruebas automatizadas.
 
-- React Native y Expo.
-- TypeScript.
-- Expo Router para la navegación.
-- AsyncStorage para guardar los datos.
-- Zustand para gestionar el estado global.
-- Expo Image Picker, Location, Contacts, Calendar y Notifications.
-- Jest para realizar pruebas.
+## Funcionalidades
 
-## Instalación
+### 1. Gestión de hábitos
 
-Para descargar el proyecto:
+La aplicación permite realizar las siguientes acciones:
 
-```bash
-git clone https://github.com/ruizjesug/MyProgress.git
-```
+- Crear un hábito.
+- Consultar el hábito desde la pantalla principal.
+- Editar la información de un hábito.
+- Eliminar un hábito mediante una confirmación.
+- Marcar un hábito como completado.
+- Mantener la información guardada aunque se cierre la aplicación.
 
-Entrar en la carpeta:
+### 2. Cámara y galería
 
-```bash
-cd MyProgress
-```
+Se puede tomar una fotografía utilizando la cámara del dispositivo o seleccionar una imagen de la galería. La imagen elegida queda asociada al hábito y se muestra en la pantalla principal.
 
-Instalar las dependencias:
+### 3. Ubicación
 
-```bash
-npm install
-```
+Utilizando Expo Location, la aplicación puede obtener la ubicación actual del dispositivo y guardar sus coordenadas junto con el hábito.
 
-Iniciar la aplicación:
+### 4. Contactos
 
-```bash
-npx expo start
-```
+Se puede acceder a los contactos del dispositivo, seleccionar una persona y asociarla al hábito.
 
-## Permisos
+### 5. Calendario
 
-La aplicación solicita permisos cuando es necesario utilizar alguna función del dispositivo, como la cámara, la ubicación, los contactos, el calendario o las notificaciones.
+La aplicación permite crear un evento en el calendario del dispositivo relacionado con el hábito.
 
-Si el usuario deniega un permiso, la función correspondiente no podrá utilizarse.
+### 6. Notificaciones
 
-## Estado global
+Se agregó una opción para enviar un recordatorio desde la pantalla principal de la aplicación.
 
-He utilizado Zustand para compartir la información del hábito entre las diferentes pantallas.
+## Gestión del estado y almacenamiento
 
-Desde el estado global se puede agregar, actualizar, completar o eliminar un hábito.
+Para esta parte del proyecto utilicé Zustand, que permite gestionar la información del hábito desde diferentes pantallas.
 
-También utilizo AsyncStorage para guardar la información localmente en el dispositivo.
+El store tiene las siguientes acciones:
 
-## Pruebas
+- Agregar un hábito.
+- Actualizar un hábito.
+- Marcar un hábito como completado.
+- Eliminar un hábito.
 
-He preparado pruebas con Jest para comprobar algunas de las funciones del estado global.
+También utilicé AsyncStorage para guardar los datos localmente. De esta manera, la información se mantiene cuando se cierra y se vuelve a abrir la aplicación.
 
-Para ejecutarlas:
->>>>>>> 177b32f (Mejora de interfaz principal Se reorganiza la pantalla de inicio para mostrar el hábito y el progreso de forma más visual.)
+## Pruebas automatizadas
+
+Utilicé Jest para realizar tres pruebas sobre el funcionamiento del store:
+
+1. Comprobar que se pueda agregar un hábito correctamente.
+2. Comprobar que se pueda marcar un hábito como completado.
+3. Comprobar que se pueda eliminar un hábito correctamente.
+
+Para ejecutar las pruebas desde la terminal:
 
 ```bash
 npm test
 ```
 
-<<<<<<< HEAD
-## Proyecto
+Las tres pruebas se ejecutaron correctamente.
 
-Este proyecto forma parte de la asignatura de Aplicaciones Moviles y se va desarrollando poco a poco, incorporando los requisitos de cada parcial.
-=======
-## Autor
+## Instalación y ejecución
 
-Proyecto individual realizado para la asignatura de Aplicaciones Móviles.
->>>>>>> 177b32f (Mejora de interfaz principal Se reorganiza la pantalla de inicio para mostrar el hábito y el progreso de forma más visual.)
+Para descargar y ejecutar el proyecto se deben seguir estos pasos:
+
+**1. Clonar el repositorio**
+
+```bash
+git clone https://github.com/ruizjesug/MyProgress.git
+```
+
+**2. Entrar en la carpeta del proyecto**
+
+```bash
+cd MyProgress
+```
+
+**3. Instalar las dependencias**
+
+```bash
+npm install
+```
+
+**4. Iniciar la aplicación**
+
+```bash
+npx expo start
+```
+
+## Repositorio
+
+El código fuente del proyecto se encuentra disponible en GitHub:
+
+https://github.com/ruizjesug/MyProgress
