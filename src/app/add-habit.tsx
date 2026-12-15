@@ -1,3 +1,4 @@
+// Pantalla para anadir un nuevo hábito, incluyendo opciones para agregar foto, ubicación, contacto y evento en el calendario.
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import { useState } from "react";
